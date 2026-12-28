@@ -1,0 +1,27 @@
+# Checks that every key in the repository is a valid SSH public key
+# (README.md, "Key check").
+
+name: Check keys
+
+# No path filter: a required check that does not run blocks the merge.
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  valid-keys:
+    # The required check in .github/rulesets/main-checks.json; rename it there
+    # and in the repository's settings too.
+    name: Valid keys
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check every key file
+        run: python3 .github/scripts/check_keys.py
